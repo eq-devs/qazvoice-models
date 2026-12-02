@@ -12,7 +12,7 @@ built into it, and a downloaded catalog can only add newer model versions.
 
 | id | release | size | contents | license |
 |---|---|---|---|---|
-| `tts-kk` | [`tts-kk-v1`](https://github.com/eq-devs/qazvoice-models/releases/tag/tts-kk-v1) | 128 MB (119 MB as .zst) | Piper `kk_KZ-issai-high` voice, 6 speakers, 22 050 Hz | CC BY 4.0 (ISSAI) |
+| `tts-kk` | [`tts-kk-v2`](https://github.com/eq-devs/qazvoice-models/releases/tag/tts-kk-v2) | 128 MB (119 MB as .zst) | Piper `kk_KZ-issai-high` voice, 6 speakers, 22 050 Hz, as two files (text encoder + vocoder) so speech can start before a sentence is finished (plugin 0.0.5+). Older plugins use [`tts-kk-v1`](https://github.com/eq-devs/qazvoice-models/releases/tag/tts-kk-v1), the same voice in one file | CC BY 4.0 (ISSAI) |
 | `stt-kk` | [`stt-kk-v1`](https://github.com/eq-devs/qazvoice-models/releases/tag/stt-kk-v1) | 196 MB (153 MB as .zst) | NVIDIA FastConformer kk-ru transducer (int8 ONNX) + Silero VAD | CC BY 4.0 + MIT |
 | `stt-kk-giga` | [`stt-kk-giga-v1`](https://github.com/eq-devs/qazvoice-models/releases/tag/stt-kk-giga-v1) | 322 MB (253 MB as .zst) | GigaAM Multilingual CTC (int8) + Silero VAD, high accuracy (optional, plugin 0.0.4+) | MIT |
 | `punct-kk` | [`punct-kk-v1`](https://github.com/eq-devs/qazvoice-models/releases/tag/punct-kk-v1) | 114 MB (75 MB as .zst) | XLM-R punctuation + true-casing, pruned (optional) | Apache-2.0 |
@@ -27,9 +27,9 @@ and are also returned by `QazVoice.attributions` in the plugin.
   "schema": 1,
   "models": {
     "tts-kk": {
-      "version": 1, "kind": "tts", "release": "tts-kk-v1",
-      "license": "CC-BY-4.0", "attribution": "…", "minPlugin": "0.0.1",
-      "files": [{"name": "voice.onnx", "size": 127864258, "sha256": "…"}],
+      "version": 2, "kind": "tts", "release": "tts-kk-v2",
+      "license": "CC-BY-4.0", "attribution": "…", "minPlugin": "0.0.5",
+      "files": [{"name": "voice.encoder.onnx", "size": 69465808, "sha256": "…"}],
       "mirrors": ["https://github.com/eq-devs/qazvoice-models/releases/download/{release}/{file}"]
     }
   }
@@ -53,7 +53,14 @@ add their own mirrors (for example a company server) with `QazVoice.init(mirrors
    `ATTRIBUTION.md`.
 3. `tool/release.sh catalog` re-uploads `catalog.json`.
 
-Old releases are never deleted, so apps with an older plugin keep working.
+Old releases are never deleted, so apps with an older plugin keep working. A plugin
+skips a catalog entry whose `minPlugin` is newer than itself and stays with the
+version in its own built-in catalog.
+
+The two files of `tts-kk` v2 are made from the Piper voice with
+`tool/split_voice.py <voice.onnx> <out-dir>` (needs `onnx` and `onnxruntime` 1.22, the
+oldest runtime the plugin ships). The script checks that the two halves, and the
+vocoder run in chunks, reproduce the original voice.
 
 The files in this repository (catalog, scripts, docs) are Apache-2.0. The model files
 carry their own licenses, listed above.
