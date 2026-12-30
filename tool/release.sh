@@ -42,7 +42,7 @@ for f in m["files"]:
 PY
 case "$LIC" in
   CC-BY-4.0*) cp licenses/CC-BY-4.0.txt "$STAGE/LICENSE" ;;
-  Apache-2.0) cp licenses/Apache-2.0.txt "$STAGE/LICENSE" ;;
+  Apache-2.0*) cp licenses/Apache-2.0.txt "$STAGE/LICENSE" ;;
   MIT) cp licenses/MIT-gigaam.txt "$STAGE/LICENSE" ;;
 esac
 case "$ID" in stt-*) cp licenses/MIT-silero-vad.txt "$STAGE/LICENSE-silero-vad" ;; esac
